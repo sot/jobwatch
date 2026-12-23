@@ -220,7 +220,7 @@ def main():
 
     set_report_attrs(jws)
     # Are all the reports OK?
-    report_ok = all([j.ok for j in jws])
+    report_ok = all(j.ok for j in jws)
     errors = [job.basename for job in jws if not job.ok]
     # Set the age strings manually to display in hours
     for jw in jws:

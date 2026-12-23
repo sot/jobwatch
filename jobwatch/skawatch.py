@@ -127,17 +127,15 @@ class SkaSqliteDbWatch(DbWatch):
 
 
 # Customized errors and paths
-py_errs = set(("error", "warning", "fail", "fatal", "exception", "traceback"))
-perl_errs = set(
-    (
-        "uninitialized value",
-        "(?<!Program caused arithmetic )error",
-        "warn",
-        "fatal",
-        "fail",
-        "undefined value",
-    )
-)
+py_errs = {"error", "warning", "fail", "fatal", "exception", "traceback"}
+perl_errs = {
+    "uninitialized value",
+    "(?<!Program caused arithmetic )error",
+    "warn",
+    "fatal",
+    "fail",
+    "undefined value",
+}
 arc_exclude_errors = [
     r"warning:\s+\d+\s",
     "file contains 0 lines that start with AVERAGE",

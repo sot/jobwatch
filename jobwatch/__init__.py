@@ -2,7 +2,7 @@ import ska_helpers
 
 __version__ = ska_helpers.get_version(__package__)
 
-from .jobwatch import *  # noqa
+from .jobwatch import *
 
 
 def test(*args, **kwargs):

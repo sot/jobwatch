@@ -98,9 +98,7 @@ class JobWatch(object):
 
 
 class FileWatch(JobWatch):
-    """Watch the date of a file but do not look into the file contents for
-    errors.
-    """
+    """Watch the date of a file but do not look into the file contents for errors."""
 
     def __init__(self, task, maxage=1, filename=None):
         self.type = "File"
@@ -200,7 +198,7 @@ def set_report_attrs(jobwatches):
             )
 
         html_lines = list(jw.filelines)
-        for i_line, line, error in jw.found_errors:
+        for i_line, line, _error in jw.found_errors:
             html_lines[i_line] = error_line.format(i_line, line)
         jw.html_lines = "<br/>".join(html_lines)
 
@@ -250,7 +248,7 @@ def make_html_report(
     else:
         prev_prefix = root_prefix.format(prevdir)
         next_prefix = root_prefix.format(nextdir)
-    for i_jw, jw in enumerate(jobwatches):
+    for jw in jobwatches:
         jw.http_prefix = curr_prefix
         if not just_status:
             jw.prev_http_prefix = prev_prefix
@@ -328,7 +326,7 @@ def sendmail(recipients, html, datenow, subject=None):
     s.quit()
 
 
-def copy_errs(vals, removes=[], adds=[]):
+def copy_errs(vals, removes=(), adds=()):
     newvals = set(vals) - set(removes)
     newvals.update(adds)
     return newvals

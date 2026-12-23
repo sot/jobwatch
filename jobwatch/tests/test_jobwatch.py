@@ -105,7 +105,7 @@ def test_missing_requires():
         errors=("warn", "error"),
         requires=("hello world", "appending"),
     )
-    assert jw.missing_requires == set(["hello world"])
+    assert jw.missing_requires == {"hello world"}
 
 
 def test_filewatch(tmpdir):
