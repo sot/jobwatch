@@ -134,8 +134,12 @@ class NonSkaFileWatch(FileWatch):
 class IfotFileWatch(FileWatch):
     def __init__(self, task, maxage_hours, ifotbasename):
         ifot_root = os.path.join(SKA, "data", task, "iFOT_events")
-        ifot_files = os.path.join(ifot_root, ifotbasename, "*")
-        filename = sorted(glob(ifot_files))[-1]
+        ifot_files_pattern = os.path.join(ifot_root, ifotbasename, "*")
+        ifot_files = sorted(glob(ifot_files_pattern))
+        # Watch the newest file. With no files, watch the pattern itself, which does
+        # not exist, so the check is reported as missing instead of the whole report
+        # failing.
+        filename = ifot_files[-1] if ifot_files else ifot_files_pattern
         self.basename = ifotbasename
         super(IfotFileWatch, self).__init__(task, maxage_hours * HOURS, filename)
         self.type = "iFOT query"
@@ -197,7 +201,6 @@ def main():
             # H5Watch('arc', 1, 'GOES_X.h5'),
             IfotFileWatch("arc3", 1, "comm"),
             IfotFileWatch("arc3", 1, "eclipse"),
-            IfotFileWatch("arc3", 1, "grating"),
             IfotFileWatch("arc3", 1, "grating"),
             IfotFileWatch("arc3", 1, "load_segment"),
             IfotFileWatch("arc3", 1, "maneuver"),
