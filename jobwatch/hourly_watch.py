@@ -133,7 +133,7 @@ class NonSkaFileWatch(FileWatch):
 
 class IfotFileWatch(FileWatch):
     def __init__(self, task, maxage_hours, ifotbasename):
-        ifot_root = os.path.join(SKA, "data", "arc", "iFOT_events")
+        ifot_root = os.path.join(SKA, "data", task, "iFOT_events")
         ifot_files = os.path.join(ifot_root, ifotbasename, "*")
         filename = sorted(glob(ifot_files))[-1]
         self.basename = ifotbasename
@@ -182,38 +182,40 @@ def main():
         ]
     elif args.jobs == "mta":
         jws = [
-            SkaURLWatch("arc", 1, "http://cxc.harvard.edu/mta/ASPECT/arc/index.html"),
-            SkaURLWatch("arc", 1, "http://cxc.harvard.edu/mta/ASPECT/arc/timeline.png"),
+            SkaURLWatch("arc3", 1, "http://cxc.harvard.edu/mta/ASPECT/arc3/index.html"),
             SkaURLWatch(
-                "arc", 20, "http://cxc.harvard.edu/mta/ASPECT/arc/ACE_5min.gif"
+                "arc3", 1, "http://cxc.harvard.edu/mta/ASPECT/arc3/timeline.png"
+            ),
+            SkaURLWatch(
+                "arc3", 20, "http://cxc.harvard.edu/mta/ASPECT/arc3/ACE_5min.gif"
             ),
             # SkaURLWatch('arc', 2, 'http://cxc.harvard.edu/mta/ASPECT/arc/GOES_5min.gif'),
             # SkaURLWatch('arc', 2, 'http://cxc.harvard.edu/mta/ASPECT/arc/GOES_xray.gif'),
             # SkaURLWatch('arc', 1, 'http://cxc.harvard.edu/mta/ASPECT/arc/hrc_shield.png'),
-            H5Watch("arc", 1, "ACE.h5"),
+            H5Watch("arc3", 1, "ACE.h5"),
             # H5Watch('arc', 1, 'hrc_shield.h5'),
             # H5Watch('arc', 1, 'GOES_X.h5'),
-            IfotFileWatch("arc", 1, "comm"),
-            IfotFileWatch("arc", 1, "eclipse"),
-            IfotFileWatch("arc", 1, "grating"),
-            IfotFileWatch("arc", 1, "grating"),
-            IfotFileWatch("arc", 1, "load_segment"),
-            IfotFileWatch("arc", 1, "maneuver"),
-            IfotFileWatch("arc", 1, "momentum_mon"),
-            IfotFileWatch("arc", 1, "or_er"),
-            IfotFileWatch("arc", 1, "radmon"),
-            IfotFileWatch("arc", 1, "safe"),
-            IfotFileWatch("arc", 1, "sim"),
-            IfotFileWatch("arc", 1, "sun_pos_mon"),
+            IfotFileWatch("arc3", 1, "comm"),
+            IfotFileWatch("arc3", 1, "eclipse"),
+            IfotFileWatch("arc3", 1, "grating"),
+            IfotFileWatch("arc3", 1, "grating"),
+            IfotFileWatch("arc3", 1, "load_segment"),
+            IfotFileWatch("arc3", 1, "maneuver"),
+            IfotFileWatch("arc3", 1, "momentum_mon"),
+            IfotFileWatch("arc3", 1, "or_er"),
+            IfotFileWatch("arc3", 1, "radmon"),
+            IfotFileWatch("arc3", 1, "safe"),
+            IfotFileWatch("arc3", 1, "sim"),
+            IfotFileWatch("arc3", 1, "sun_pos_mon"),
             NonSkaFileWatch(
                 "mta snapshot", 1, "/data/mta4/www/Snapshot/chandra.snapshot"
             ),
-            SkaWebWatch("arc", 1, "index.html"),
-            SkaWebWatch("arc", 1, "chandra.snapshot"),
+            SkaWebWatch("arc3", 1, "index.html"),
+            SkaWebWatch("arc3", 1, "chandra.snapshot"),
             # SkaWebWatch('arc', 1, 'hrc_shield.png'),
             # SkaWebWatch('arc', 2, 'GOES_xray.gif'),
             # SkaWebWatch('arc', 2, 'GOES_5min.gif'),
-            SkaWebWatch("arc", 20, "ACE_5min.gif"),
+            SkaWebWatch("arc3", 20, "ACE_5min.gif"),
         ]
     else:
         raise ValueError('jobs argument must be either "ska" or "mta"')

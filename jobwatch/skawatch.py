@@ -178,12 +178,14 @@ def main():
             ),
             SkaJobWatch("acdc", 2, errors=py_errs),
             SkaJobWatch("aimpoint_mon3", 2, errors=py_errs),
+            # Replan Central (sot/replan_central), task "arc" logging to data/arc3/Logs
             SkaJobWatch(
-                "arc",
+                "arc3",
                 2,
                 errors=perl_errs,
                 exclude_errors=arc_exclude_errors,
                 logdir="Logs",
+                logtask="arc",
             ),
             SkaJobWatch(
                 "astromon",
@@ -276,6 +278,8 @@ def main():
 
     jws.extend(
         [
+            # Max ages below are in days: the daily SkaWebWatch and FileWatch take
+            # days (the hourly watch's SkaWebWatch takes hours).
             SkaWebWatch("acq_stat_reports", 10, "index.html"),
             SkaWebWatch("aca_weekly_report", 3, "index.html"),
             SkaWebWatch("aimpoint_mon3", 1, "index.html"),
@@ -285,14 +289,14 @@ def main():
                 2,
                 "/proj/sot/ska/data/attitude_error_mon/data.dat",
             ),
-            SkaWebWatch("arc", 1, "index.html"),
-            SkaWebWatch("arc", 1, "chandra.snapshot"),
-            SkaWebWatch("arc", 1, "timeline.png"),
-            SkaWebWatch("arc", 1, "hrc_shield.png"),
-            SkaWebWatch("arc", 2, "GOES_5min.gif"),
-            SkaWebWatch("arc", 24, "solar_wind.png"),
-            SkaWebWatch("arc", 24, "solar_flare_monitor.png"),
-            SkaWebWatch("arc", 2, "ACE_5min.gif"),
+            SkaWebWatch("arc3", 1, "index.html"),
+            SkaWebWatch("arc3", 1, "chandra.snapshot"),
+            SkaWebWatch("arc3", 1, "timeline.png"),
+            SkaWebWatch("arc3", 1, "hrc_shield.png"),
+            SkaWebWatch("arc3", 2, "GOES_5min.gif"),
+            SkaWebWatch("arc3", 1, "solar_wind.png"),
+            SkaWebWatch("arc3", 1, "solar_flare.png"),
+            SkaWebWatch("arc3", 2, "ACE_5min.gif"),
             SkaWebWatch("celmon", 30, "offsets-ACIS-S-history.png"),
             FileWatch(
                 "dsn_summary", 1, "/proj/sot/ska/data/dsn_summary/dsn_summary.dat"
