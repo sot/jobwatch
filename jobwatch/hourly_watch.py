@@ -9,6 +9,7 @@ from glob import glob
 import pytz
 import requests
 import tables
+import yaml
 from chandra_time import DateTime
 
 import jobwatch
@@ -196,6 +197,53 @@ class H5Watch(JobWatch):
         return self._age
 
 
+class DsnUpcomingCommWatch(JobWatch):
+    """Watch that dsn_summary.yaml lists a DSN comm pass with BOT in the future.
+
+    The "age" is the time since the last BOT in the file. It is negative while a
+    pass is still upcoming, so with the default ``maxage_hours=0`` the watch fails
+    when no pass is upcoming: an empty, past-only or stale DSN schedule. Values are
+    read from the ``bot_time`` field (unix seconds), which may be quoted (written by
+    replan-central-dsn-summary) or not (older Perl-written files).
+
+    A file that can't be read or parsed (e.g. read while being rewritten) also fails
+    this check, rather than stopping the whole report.
+    """
+
+    def __init__(
+        self, task, maxage_hours=0, filename=SKA + "/data/{task}/dsn_summary.yaml"
+    ):
+        self.type = "DSN schedule"
+        self.basename = "next DSN comm in " + os.path.basename(filename)
+        super(DsnUpcomingCommWatch, self).__init__(
+            task, filename, maxage=maxage_hours * HOURS
+        )
+
+    @property
+    def filelines(self):
+        return []
+
+    @property
+    def age(self):
+        if not hasattr(self, "_age"):
+            try:
+                with open(self.filename) as dsn_summary_file:
+                    comm_passes = yaml.safe_load(dsn_summary_file) or []
+                bot_times = [
+                    float(comm_pass["bot_time"]["value"]) for comm_pass in comm_passes
+                ]
+            except (OSError, yaml.YAMLError, KeyError, TypeError, ValueError):
+                bot_times = []
+            if bot_times:
+                self.filetime = max(bot_times)
+                self.filedate = time.ctime(self.filetime)
+                self._age = (time.time() - self.filetime) / 86400.0
+            else:
+                # No passes, or an unreadable file: always stale
+                self._age = float("inf")
+        return self._age
+
+
 def main():
 
     args = get_options()
@@ -232,6 +280,9 @@ def main():
             IfotFileWatch("arc3", 1, "safe"),
             IfotFileWatch("arc3", 1, "sim"),
             IfotFileWatch("arc3", 1, "sun_pos_mon"),
+            # DSN summary, written every 10 min by the replan_central arc task
+            SkaFileWatch("dsn_summary", 1, "dsn_summary.yaml"),
+            DsnUpcomingCommWatch("dsn_summary"),
             NonSkaFileWatch(
                 "mta snapshot", 1, "/data/mta4/www/Snapshot/chandra.snapshot"
             ),
