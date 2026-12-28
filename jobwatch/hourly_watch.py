@@ -208,6 +208,12 @@ class DsnUpcomingCommWatch(JobWatch):
 
     A file that can't be read or parsed (e.g. read while being rewritten) also fails
     this check, rather than stopping the whole report.
+
+    Examples
+    --------
+    >>> watch = DsnUpcomingCommWatch("dsn_summary")  # doctest: +SKIP
+    >>> watch.stale  # False while a pass is still to come  # doctest: +SKIP
+    False
     """
 
     def __init__(
