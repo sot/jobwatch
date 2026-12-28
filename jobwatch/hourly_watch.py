@@ -132,6 +132,20 @@ class NonSkaFileWatch(FileWatch):
 
 
 class IfotFileWatch(FileWatch):
+    """Watch the age of the newest iFOT query file Replan Central has fetched.
+
+    Replan Central writes each iFOT query result to
+    ``$SKA/data/<task>/iFOT_events/<ifotbasename>/<YYYY:DOY:HH:MM:SS>.rdb``; this
+    checks that the newest file (last by name) is less than ``maxage_hours`` old. A
+    folder with no files is reported as missing.
+
+    Examples
+    --------
+    >>> watch = IfotFileWatch("arc3", 1, "comm")  # doctest: +SKIP
+    >>> watch.stale  # doctest: +SKIP
+    False
+    """
+
     def __init__(self, task, maxage_hours, ifotbasename):
         ifot_root = os.path.join(SKA, "data", task, "iFOT_events")
         ifot_files_pattern = os.path.join(ifot_root, ifotbasename, "*")
