@@ -210,9 +210,6 @@ def main():
                 ),
             ),
             SkaJobWatch(
-                "dsn_summary", 2, errors=perl_errs, logtask="dsn_summary_master"
-            ),
-            SkaJobWatch(
                 "eng_archive",
                 2,
                 errors=engarchive_errs,
