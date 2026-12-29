@@ -197,17 +197,23 @@ class H5Watch(JobWatch):
         return self._age
 
 
+# Latest plausible BOT unix time (year 3000); larger values are taken as bad data
+LATEST_UNIX_TIME = 32503680000
+
+
 class DsnUpcomingCommWatch(JobWatch):
     """Watch that dsn_summary.yaml lists a DSN comm pass with BOT in the future.
 
-    The "age" is the time since the last BOT in the file. It is negative while a
-    pass is still upcoming, so with the default ``maxage_hours=0`` the watch fails
-    when no pass is upcoming: an empty, past-only or stale DSN schedule. Values are
+    The "age" is the time since the next upcoming BOT, so it is negative while a
+    pass is still to come and the date shown is that pass's BOT. With no pass to
+    come it is the time since the last BOT, so with the default ``maxage_hours=0``
+    the watch fails when no pass is upcoming: an empty or past-only schedule. Values are
     read from the ``bot_time`` field (unix seconds), which may be quoted (written by
     replan-central-dsn-summary) or not (older Perl-written files).
 
-    A file that can't be read or parsed (e.g. read while being rewritten) also fails
-    this check, rather than stopping the whole report.
+    A file that can't be read or parsed (e.g. read while being rewritten), or with a
+    ``bot_time`` that is not a plausible unix time, also fails this check, rather
+    than stopping the whole report.
 
     Examples
     --------
@@ -232,21 +238,39 @@ class DsnUpcomingCommWatch(JobWatch):
     @property
     def age(self):
         if not hasattr(self, "_age"):
+            now = time.time()
             try:
                 with open(self.filename) as dsn_summary_file:
                     comm_passes = yaml.safe_load(dsn_summary_file) or []
                 bot_times = [
                     float(comm_pass["bot_time"]["value"]) for comm_pass in comm_passes
                 ]
-            except (OSError, yaml.YAMLError, KeyError, TypeError, ValueError):
-                bot_times = []
-            if bot_times:
-                self.filetime = max(bot_times)
+                # Also rejects nan and inf, which time.ctime can't convert
+                if not all(0 < bot_time < LATEST_UNIX_TIME for bot_time in bot_times):
+                    raise ValueError("bot_time not a plausible unix time")
+                upcoming_bot_times = [
+                    bot_time for bot_time in bot_times if bot_time > now
+                ]
+                # The next BOT if any is upcoming, else the last one (max of no
+                # passes raises ValueError: an empty schedule)
+                self.filetime = (
+                    min(upcoming_bot_times) if upcoming_bot_times else max(bot_times)
+                )
                 self.filedate = time.ctime(self.filetime)
-                self._age = (time.time() - self.filetime) / 86400.0
-            else:
+            except (
+                OSError,
+                yaml.YAMLError,
+                KeyError,
+                TypeError,
+                ValueError,
+                OverflowError,
+            ):
                 # No passes, or an unreadable file: always stale
+                self.filetime = None
+                self.filedate = None
                 self._age = float("inf")
+            else:
+                self._age = (now - self.filetime) / 86400.0
         return self._age
 
 
