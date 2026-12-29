@@ -295,7 +295,9 @@ def main():
             SkaWebWatch("arc3", 1, "hrc_shield.png"),
             SkaWebWatch("arc3", 2, "GOES_5min.gif"),
             SkaWebWatch("arc3", 1, "solar_wind.png"),
-            SkaWebWatch("arc3", 1, "solar_flare.png"),
+            # Rewritten only when upstream posts a new image (normally daily), so
+            # 2 days allows for a late upstream day without a false alarm.
+            SkaWebWatch("arc3", 2, "solar_flare.png"),
             SkaWebWatch("arc3", 2, "ACE_5min.gif"),
             SkaWebWatch("celmon", 30, "offsets-ACIS-S-history.png"),
             FileWatch(
