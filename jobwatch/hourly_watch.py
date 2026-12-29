@@ -177,14 +177,22 @@ class H5Watch(JobWatch):
 
     @property
     def age(self):
+        """Days since the last row's time; inf for an empty or unreadable file.
+
+        An infinite age fails this check without stopping the rest of the report.
+        """
         if not hasattr(self, "_age"):
-            h5 = tables.open_file(self.filename, mode="r")
-            table = h5.root.data
-            lasttime = table.col("time")[-1]
-            h5.close()
-            self.filetime = DateTime(lasttime).unix
-            self.filedate = time.ctime(self.filetime)
-            self._age = (time.time() - self.filetime) / 86400.0
+            try:
+                with tables.open_file(self.filename, mode="r") as h5:
+                    times = h5.root.data.col("time")
+            except (OSError, tables.NoSuchNodeError, tables.HDF5ExtError, KeyError):
+                times = []
+            if len(times) > 0:
+                self.filetime = DateTime(times[-1]).unix
+                self.filedate = time.ctime(self.filetime)
+                self._age = (time.time() - self.filetime) / 86400.0
+            else:
+                self._age = float("inf")
         return self._age
 
 
